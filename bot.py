@@ -6,7 +6,7 @@ import urllib.error
 import xml.etree.ElementTree as ET
 from requests_oauthlib import OAuth1Session
 
-FEED_URL = "https://ao3-ateez-relay.liliavacyn.workers.dev/"
+FEED_URL = "https://" + "ao3-ateez-relay.liliavacyn" + ".workers.dev/"
 BLOG_NAME = "ao3feed-ateez.tumblr.com"
 DEFAULT_TAGS = "ao3-feed, ateez fic, kpop rpf, ateez fanfic"
 SEEN_FILE = "seen_ids.json"
