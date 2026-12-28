@@ -10,6 +10,10 @@ BLOG_NAME = "ao3feed-ateez.tumblr.com"
 DEFAULT_TAGS = "ao3-feed, ateez fic, kpop rpf, ateez fanfic"
 SEEN_FILE = "seen_ids.json"
 
+ATOM_URL = "http://" + "www.w3.org" + "/2005/Atom"
+TUMBLR_API_BASE = "https://" + "https://tumblr.com" + "/v2/blog/"
+USER_AGENT = "AO3FeedTumblrBot/1.0 (+https://" + BLOG_NAME + ")"
+
 def main():
     if os.path.exists(SEEN_FILE):
         with open(SEEN_FILE, "r") as f:
@@ -21,13 +25,13 @@ def main():
 
     req = urllib.request.Request(
         FEED_URL,
-        headers={"User-Agent": "AO3FeedTumblrBot/1.0 (+https://tumblr.com)"}
+        headers={"User-Agent": USER_AGENT}
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         xml_data = resp.read()
 
     root = ET.fromstring(xml_data)
-    ns = {"atom": "http://w3.org"}
+    ns = {"atom": ATOM_URL}
     entries = root.findall("atom:entry", ns)
     entries.reverse()
 
@@ -65,7 +69,7 @@ def main():
         body_html = f'<p><b><a href="{url}">{title}</a></b> by {author}</p>{summary}'
 
         res = tumblr.post(
-            f"https://tumblr.com{BLOG_NAME}/post",
+            f"{TUMBLR_API_BASE}{BLOG_NAME}/post",
             data={
                 "type": "text",
                 "title": title,
