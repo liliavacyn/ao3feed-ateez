@@ -2,17 +2,35 @@ import os
 import json
 import time
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from requests_oauthlib import OAuth1Session
 
-FEED_URL = "https://archiveofourown.org/tags/24557565/feed.atom"
+FEED_URL = "https://" + "archiveofourown" + ".org/tags/24557565/feed.atom"
 BLOG_NAME = "ao3feed-ateez.tumblr.com"
 DEFAULT_TAGS = "ao3-feed, ateez fic, kpop rpf, ateez fanfic"
 SEEN_FILE = "seen_ids.json"
 
-ATOM_URL = "http://" + "www.w3.org" + "/2005/Atom"
+ATOM_URL = "http://" + "www.w3" + ".org/2005/Atom"
 TUMBLR_API_BASE = "https://" + "api." + "tumblr" + ".com/v2/blog/"
-USER_AGENT = "AO3FeedTumblrBot/1.0 (+https://" + BLOG_NAME + ")"
+USER_AGENT = "Mozilla/5.0 (compatible; AO3FeedTumblrBot/1.0; +https://" + BLOG_NAME + ")"
+
+def fetch_feed(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt == 0:
+                print("AO3 returned 429 rate limit. Waiting 15 seconds to retry...")
+                time.sleep(15)
+            elif e.code == 429:
+                print("AO3 still rate-limiting this IP (429). Will try again on the next scheduled run.")
+                return None
+            else:
+                raise
+    return None
 
 def main():
     if os.path.exists(SEEN_FILE):
@@ -23,12 +41,9 @@ def main():
 
     is_first_run = len(seen_ids) == 0
 
-    req = urllib.request.Request(
-        FEED_URL,
-        headers={"User-Agent": USER_AGENT}
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        xml_data = resp.read()
+    xml_data = fetch_feed(FEED_URL)
+    if xml_data is None:
+        return
 
     root = ET.fromstring(xml_data)
     ns = {"atom": ATOM_URL}
