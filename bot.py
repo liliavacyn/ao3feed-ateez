@@ -11,7 +11,7 @@ DEFAULT_TAGS = "ao3-feed, ateez fic, kpop rpf, ateez fanfic"
 SEEN_FILE = "seen_ids.json"
 
 ATOM_URL = "http://" + "www.w3.org" + "/2005/Atom"
-TUMBLR_API_BASE = "https://" + "https://tumblr.com" + "/v2/blog/"
+TUMBLR_API_BASE = "https://" + "api." + "tumblr" + ".com/v2/blog/"
 USER_AGENT = "AO3FeedTumblrBot/1.0 (+https://" + BLOG_NAME + ")"
 
 def main():
